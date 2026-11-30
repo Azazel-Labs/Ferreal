@@ -1,4 +1,12 @@
+<div align="center">
+
 # Ferreal
+
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust)](https://www.rust-lang.org)
+[![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue)](LICENSE)
+[![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zf9ncS4EW)
+
+</div>
 
 *Ferrous + Unreal: Unreal Engine, in Rust, fer real.*
 
