@@ -41,7 +41,7 @@ public class FerrealSample : ModuleRules
 			Triple = "x86_64-pc-windows-msvc";
 			FileName = LibraryName + ".lib";
 			// What the Rust standard library links (rustc --print native-static-libs).
-			PublicSystemLibraries.AddRange(new string[] { "kernel32.lib", "advapi32.lib", "ntdll.lib", "userenv.lib", "ws2_32.lib", "bcrypt.lib", "dbghelp.lib" });
+			PublicSystemLibraries.AddRange(new string[] { "kernel32.lib", "advapi32.lib", "ntdll.lib", "userenv.lib", "ws2_32.lib", "bcrypt.lib", "dbghelp.lib", "synchronization.lib" });
 		}
 		else if (Target.Platform == UnrealTargetPlatform.Linux || Target.Platform == UnrealTargetPlatform.LinuxArm64)
 		{
@@ -85,6 +85,7 @@ public class FerrealSample : ModuleRules
 
 		if (Environment.GetEnvironmentVariable("FERREAL_SKIP_CARGO") != "1")
 		{
+			RemoveDanglingLink(Path.Combine(CrateDir, "target"));
 			string Arguments = string.Format(
 				"build --manifest-path \"{0}\" --lib --profile {1} --target {2} --target-dir \"{3}\"",
 				Path.Combine(CrateDir, "Cargo.toml"), Profile, Triple, TargetDir);
@@ -253,6 +254,27 @@ public class FerrealSample : ModuleRules
 	private void ForgetGenerated()
 	{
 		UnrealBuildBase.DirectoryItem.ResetCachedInfo(ModuleDirectory);
+	}
+
+	/// <summary>
+	/// Removes Dir when it is a link (a symbolic link, a junction) to a folder that is gone, as a
+	/// build cache's `target` link is once the cache cleans its folder away: cargo fails on one
+	/// ("Cannot create a file when that file already exists", os error 183) rather than making
+	/// the folder again.
+	/// </summary>
+	private static void RemoveDanglingLink(string Dir)
+	{
+		DirectoryInfo Info = new DirectoryInfo(Dir);
+		if (Info.LinkTarget == null)
+		{
+			return;
+		}
+		string Target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Dir), Info.LinkTarget));
+		if (!Directory.Exists(Target))
+		{
+			Console.WriteLine("Rust: removing " + Dir + ", a link to " + Target + ", which is gone");
+			Info.Delete();
+		}
 	}
 
 	/// <summary>
