@@ -532,16 +532,40 @@ fn mock_ue(cxx: Option<&str>) -> Result {
         .or_else(|| env::var_os("CXX"))
         .unwrap_or_else(|| if cfg!(windows) { "clang++" } else { "c++" }.into());
     let exe = out.join(format!("test_hello{}", env::consts::EXE_SUFFIX));
+    let driver = Path::new(&cxx)
+        .file_stem()
+        .and_then(OsStr::to_str)
+        .unwrap_or("");
+    let cl = driver.eq_ignore_ascii_case("cl") || driver.eq_ignore_ascii_case("clang-cl");
     let mut compile = Command::new(&cxx);
-    compile.args([
-        "-std=c++20",
-        "-Wall",
-        "-Wextra",
-        "-Wshadow",
-        "-Wno-unused-parameter",
-    ]);
-    compile.args(["-Wno-unused-variable", "-Werror", "-DHELLORUST_API="]);
-    if msvc {
+    if cl {
+        compile.args([
+            "/nologo",
+            "/utf-8",
+            "/std:c++20",
+            "/EHsc",
+            "/W4",
+            "/WX",
+            "/wd4100",
+            "/wd4189",
+            "/DHELLORUST_API=",
+            "/MD",
+        ]);
+        // Keep compiler objects out of the checkout root.
+        compile.current_dir(&out);
+    } else {
+        compile.args([
+            "-std=c++20",
+            "-Wall",
+            "-Wextra",
+            "-Wshadow",
+            "-Wno-unused-parameter",
+            "-Wno-unused-variable",
+            "-Werror",
+            "-DHELLORUST_API=",
+        ]);
+    }
+    if msvc && !cl {
         // Rust links the DLL C runtime; the clang driver would add the static one too.
         compile.args(["-fms-runtime-lib=dll", "-Xlinker", "/NODEFAULTLIB:libcmt"]);
     }
@@ -551,12 +575,20 @@ fn mock_ue(cxx: Option<&str>) -> Result {
         glue.join("Public"),
         module.join("Public"),
     ] {
-        compile.arg("-I").arg(include);
+        compile.arg(if cl { "/I" } else { "-I" }).arg(include);
     }
     compile.args(hand_written("Private", "cpp")?);
     compile.args(files(&glue.join("Private"), "cpp")?);
     compile.arg(here.join("test_hello.cpp")).arg(lib);
+    if cl {
+        compile.arg(format!("/Fe:{}", exe.display()));
+        compile.args(["/link", "/NODEFAULTLIB:libcmt"]);
+    }
     for native in native_libs.split_whitespace() {
+        if cl {
+            compile.arg(native);
+            continue;
+        }
         match native.strip_suffix(".lib") {
             Some(name) => compile.arg(format!("-l{name}")),
             // `/defaultlib:msvcrt`: the runtime, chosen above.
@@ -564,7 +596,9 @@ fn mock_ue(cxx: Option<&str>) -> Result {
             None => compile.arg(native),
         };
     }
-    compile.arg("-o").arg(&exe);
+    if !cl {
+        compile.arg("-o").arg(&exe);
+    }
     run(&mut compile)?;
     run(&mut Command::new(&exe))
 }

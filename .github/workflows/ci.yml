@@ -36,7 +36,19 @@ jobs:
       # Generates mock engine metadata before lint/test compile the fixture.
       - run: cargo xtask exporter
       - run: cargo xtask lint
-      - run: cargo xtask test
+      - if: runner.os != 'Windows'
+        run: cargo xtask test
+      - name: Test with the installed MSVC toolchain
+        if: runner.os == 'Windows'
+        env:
+          CXX: cl
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC x64 tools are required' }
+          & cmd /c "`"$vs/VC/Auxiliary/Build/vcvars64.bat`" && cargo xtask test"
+          exit $LASTEXITCODE
       - run: git diff --exit-code
 
   msrv:
