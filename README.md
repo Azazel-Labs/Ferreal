@@ -3,6 +3,7 @@
 # Ferreal
 
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust)](https://www.rust-lang.org)
+[![CI](https://github.com/Azazel-Labs/Ferreal/actions/workflows/ci.yml/badge.svg)](https://github.com/Azazel-Labs/Ferreal/actions/workflows/ci.yml)
 [![License: MIT-0](https://img.shields.io/badge/license-MIT--0-blue)](LICENSE)
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/zf9ncS4EW)
 
@@ -430,6 +431,9 @@ not the mock engine the repository's tests use. `cargo xtask game [--engine <dir
 passes once two rounds are won with no error from Ferreal.
 
 ## Limitations
+
+Development and releases follow the [Azazel Labs conventions](RELEASING.md): small commits on `main`, one
+workspace version, and automatic source releases after green CI. Use `cargo xtask bump` to raise the version.
 
 * Built and tested with Unreal 5.8's editor on Win64 (`cargo xtask ue --test`); not yet in a
   packaged game, nor with other engine versions or platforms.

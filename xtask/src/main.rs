@@ -6,6 +6,7 @@
 //! | `exporter` | Runs the exporter over the made-up session of Unreal Header Tool, writing the mock engine's reflection data (needs the .NET SDK). |
 //! | `test` | `exporter`, then `cargo test` and `mock-ue`. |
 //! | `lint` | `cargo fmt --check` and `cargo clippy`, warnings as errors. |
+//! | `bump patch\|minor\|major\|X.Y.Z` | Updates the workspace version and lock file (Python 3.11+). |
 //! | `ue [--engine <dir>] [--test]` | Builds the host project (tests/ue-host), with the test plugin, in a real Unreal Engine; `--test` then runs its test in a headless editor. |
 //! | `game [--engine <dir>] [--check \| --play]` | Builds the example game (examples/UnrealGame) and its Rust plugin, FerrealSample; `--check` then plays it headless, the player taken from orb to orb, and checks two rounds are won; `--play` opens it in a window. |
 //! | `editor [--engine <dir>]` | Builds the example game, then opens it in the Unreal Editor. |
@@ -30,6 +31,7 @@ tasks:
   exporter                    run the exporter over the made-up UHT session (needs the .NET SDK)
   test                        exporter, then cargo test and mock-ue
   lint                        cargo fmt --check and cargo clippy, warnings as errors
+  bump patch|minor|major|X.Y.Z  update the release version and Cargo.lock (Python 3.11+)
   ue [--engine <dir>] [--test]
                               build tests/ue-host's editor target, with the test plugin
                               (tests/hello), in a real engine (engine: --engine, else $UE_ROOT,
@@ -50,6 +52,12 @@ fn main() {
         ["exporter"] => exporter(),
         ["test"] => test(),
         ["lint"] => lint(),
+        ["bump", version] => run(
+            Command::new(if cfg!(windows) { "python" } else { "python3" })
+                .current_dir(root())
+                .arg("scripts/version.py")
+                .arg(version),
+        ),
         ["ue", rest @ ..] => match rest {
             [] => ue(None, false),
             ["--test"] => ue(None, true),

@@ -1,0 +1,66 @@
+name: auto-release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Tag the tested version and publish its source release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --tags
+          if [ "$(git rev-parse origin/main)" != "$TESTED_SHA" ]; then
+            echo "main moved beyond the tested commit; its own CI will release it"
+            exit 0
+          fi
+          version="$(python3 scripts/version.py --check)"
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            # Retry a failed release upload, but never move a previously published tag.
+            if [ "$(git rev-parse "$tag^{commit}")" != "$TESTED_SHA" ]; then
+              echo "$tag is already released; no new version"
+              exit 0
+            fi
+          else
+            newest="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)"
+            if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "${newest#v}" "$version" | sort -V | tail -1)" != "$version" ]; then
+              echo "::error::Version $version is behind $newest"
+              exit 1
+            fi
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$tag" -m "Ferreal $version" "$TESTED_SHA"
+            git push origin "$tag"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            exit 0
+          fi
+          previous="$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$TESTED_SHA^" 2>/dev/null || true)"
+          range="$TESTED_SHA"
+          if [ -n "$previous" ]; then range="$previous..$TESTED_SHA"; fi
+          git log --reverse --format='- %s' "$range" > release-notes.md
+          gh release create "$tag" --verify-tag --title "Ferreal $version" --notes-file release-notes.md
