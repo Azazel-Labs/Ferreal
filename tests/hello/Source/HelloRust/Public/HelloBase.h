@@ -22,6 +22,10 @@ public:
 	/** Overridden in Rust (Greeter::describe). */
 	virtual FString Describe() const { return TEXT("a base"); }
 
+	/** Native unsigned handles exercise both directions of the generated ABI. */
+	virtual uint64 RoundTripHandle(uint64 Handle) const { return 0; }
+	uint64 EchoHandle(uint64 Handle) const { return Handle; }
+
 	/** Called from Rust (Notify::notify): keeps the message, returns how many values came. */
 	int32 Notify(const FString& Message, TConstArrayView<float> Values);
 

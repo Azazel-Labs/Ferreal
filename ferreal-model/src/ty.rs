@@ -2,7 +2,7 @@
 //!
 //! | Rust | Unreal |
 //! |---|---|
-//! | `bool`, `i32`, `i64`, `u8`, `u32`, `f32`, `f64` | `bool`, `int32`, `int64`, `uint8`, `uint32`, `float`, `double` |
+//! | `bool`, `i32`, `i64`, `u8`, `u32`, `u64`, `f32`, `f64` | `bool`, `int32`, `int64`, `uint8`, `uint32`, `uint64`, `float`, `double` |
 //! | `String`, `&str` | `FString` |
 //! | `LinearColor`, `Vector2`, `Vector3` | `FLinearColor`, `FVector2D`, `FVector` |
 //! | an enum declared with `#[uenum]` | its `UENUM` (`enum class E...: uint8`) |
@@ -64,6 +64,7 @@ pub enum Ty {
     I64,
     U8,
     U32,
+    U64,
     F32,
     F64,
     /// `String` (owned) or `&str` (borrowed).
@@ -184,6 +185,7 @@ impl Ty {
             "i64" if plain => Ty::I64,
             "u8" if plain => Ty::U8,
             "u32" if plain => Ty::U32,
+            "u64" if plain => Ty::U64,
             "f32" if plain => Ty::F32,
             "f64" if plain => Ty::F64,
             "String" if plain => Ty::String { borrowed: false },
@@ -267,6 +269,7 @@ impl Ty {
             Ty::I64 => "i64".into(),
             Ty::U8 | Ty::Enum(_) => "u8".into(),
             Ty::U32 => "u32".into(),
+            Ty::U64 => "u64".into(),
             Ty::F32 => "f32".into(),
             Ty::F64 => "f64".into(),
             Ty::String { .. } => unreachable!(),
@@ -289,6 +292,7 @@ impl Ty {
             Ty::I64 => "int64".into(),
             Ty::U8 | Ty::Enum(_) => "uint8".into(),
             Ty::U32 => "uint32".into(),
+            Ty::U64 => "uint64".into(),
             Ty::F32 => "float".into(),
             Ty::F64 => "double".into(),
             Ty::String { .. } if inbound => "Ferreal::FStr16".into(),
@@ -306,7 +310,15 @@ impl Ty {
     pub fn is_plain(&self) -> bool {
         matches!(
             self,
-            Ty::Unit | Ty::Bool | Ty::I32 | Ty::I64 | Ty::U8 | Ty::U32 | Ty::F32 | Ty::F64
+            Ty::Unit
+                | Ty::Bool
+                | Ty::I32
+                | Ty::I64
+                | Ty::U8
+                | Ty::U32
+                | Ty::U64
+                | Ty::F32
+                | Ty::F64
         )
     }
 
@@ -364,6 +376,19 @@ mod tests {
             Ty::Enum("Align".into())
         );
         assert_eq!(ty("()", Use::Return).unwrap(), Ty::Unit);
+    }
+
+    #[test]
+    fn unsigned_64_bit_native_values_keep_their_abi_in_both_directions() {
+        for usage in [Use::Property, Use::Param, Use::Return] {
+            let t = ty("u64", usage).unwrap();
+            assert_eq!(t, Ty::U64);
+            assert!(t.is_plain());
+            assert_eq!(t.rust_ffi_in(), "u64");
+            assert_eq!(t.rust_ffi_out(), "u64");
+            assert_eq!(t.cpp_ffi(true), "uint64");
+            assert_eq!(t.cpp_ffi(false), "uint64");
+        }
     }
 
     #[test]

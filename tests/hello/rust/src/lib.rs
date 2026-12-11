@@ -30,6 +30,8 @@ pub trait Notify {
     fn label(&self) -> String;
     /// Calls `UHelloBase::Bytes() -> TArray<uint8>`.
     fn bytes(&self) -> Vec<u8>;
+    /// Preserves every bit of a native handle across the Rust-to-C++ call.
+    fn echo_handle(&self, handle: u64) -> u64;
 }
 
 /// How a greeter feels.
@@ -161,6 +163,11 @@ impl Greeter {
     #[uoverride(const)]
     fn describe(&self) -> String {
         format!("{} greetings, mood {:?}", self.greeted, self.mood())
+    }
+
+    #[uoverride(const)]
+    fn round_trip_handle(&self, handle: u64) -> u64 {
+        self.echo_handle(handle)
     }
 
     #[on_changed]

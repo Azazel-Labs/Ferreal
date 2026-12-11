@@ -128,7 +128,7 @@ parameters with `In` in front (Unreal treats shadowed names as errors).
 
 | Rust | Unreal |
 |---|---|
-| `bool`, `i32`, `i64`, `u8`, `u32`, `f32`, `f64` | `bool`, `int32`, `int64`, `uint8`, `uint32`, `float`, `double` |
+| `bool`, `i32`, `i64`, `u8`, `u32`, `u64`, `f32`, `f64` | `bool`, `int32`, `int64`, `uint8`, `uint32`, `uint64`, `float`, `double` |
 | `String`, `&str` (parameters) | `FString` (UTF-16 ⇄ UTF-8 at the boundary) |
 | `LinearColor`, `Vector2`, `Vector3` | `FLinearColor`, `FVector2D`, `FVector` |
 | a `#[uenum]` | its `UENUM` |

@@ -261,6 +261,7 @@ impl<'a> Gen<'a> {
             Ty::I64 => "int64".into(),
             Ty::U8 => "uint8".into(),
             Ty::U32 => "uint32".into(),
+            Ty::U64 => "uint64".into(),
             Ty::F32 => "float".into(),
             Ty::F64 => "double".into(),
             Ty::String { .. } => "FString".into(),
@@ -373,7 +374,7 @@ impl<'a> Gen<'a> {
             (Ty::Bool, DefaultValue::Bool(b)) => b.to_string(),
             (Ty::F32, DefaultValue::Number(n)) => float(n, true),
             (Ty::F64, DefaultValue::Number(n)) => float(n, false),
-            (Ty::I32 | Ty::I64 | Ty::U8 | Ty::U32, DefaultValue::Number(n))
+            (Ty::I32 | Ty::I64 | Ty::U8 | Ty::U32 | Ty::U64, DefaultValue::Number(n))
                 if n.parse::<i128>().is_ok() =>
             {
                 n.clone()

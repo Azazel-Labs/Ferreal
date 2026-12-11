@@ -352,6 +352,10 @@ int main()
 	G->OnTick(0.5f);
 	EXPECT(G->Ticks == 1 && G->Scale == 3.0f);
 	EXPECT(ToUtf8(G->Describe()) == "103 greetings, mood Sleepy");
+	for (uint64 Handle : { uint64(0), uint64(1) << 32, uint64(1) << 63, ~uint64(0) })
+	{
+		EXPECT(G->RoundTripHandle(Handle) == Handle);
+	}
 
 	// The editor's change notifications.
 	FPropertyChangedEvent Event{FName("Scale")};
