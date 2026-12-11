@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "ferreal"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ferreal-macros",
 ]
 
 [[package]]
 name = "ferreal-build"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ferreal-model",
  "proc-macro2",
@@ -23,7 +23,7 @@ dependencies = [
 
 [[package]]
 name = "ferreal-hello"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ferreal",
  "ferreal-build",
@@ -32,7 +32,7 @@ dependencies = [
 
 [[package]]
 name = "ferreal-hello-types"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ferreal",
  "ferreal-build",
@@ -40,7 +40,7 @@ dependencies = [
 
 [[package]]
 name = "ferreal-macros"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ferreal-model",
  "proc-macro2",
@@ -50,7 +50,7 @@ dependencies = [
 
 [[package]]
 name = "ferreal-model"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -160,7 +160,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "zmij"

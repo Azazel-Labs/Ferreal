@@ -6,16 +6,16 @@ members = ["ferreal", "ferreal-model", "ferreal-macros", "ferreal-build", "tests
 exclude = ["examples/UnrealGame/Plugins/FerrealSample/Rust"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT-0"
 
 [workspace.dependencies]
-ferreal = { path = "ferreal", version = "0.1.0" }
-ferreal-model = { path = "ferreal-model", version = "0.1.0" }
-ferreal-macros = { path = "ferreal-macros", version = "0.1.0" }
-ferreal-build = { path = "ferreal-build", version = "0.1.0" }
+ferreal = { path = "ferreal", version = "0.1.1" }
+ferreal-model = { path = "ferreal-model", version = "0.1.1" }
+ferreal-macros = { path = "ferreal-macros", version = "0.1.1" }
+ferreal-build = { path = "ferreal-build", version = "0.1.1" }
 syn = { version = "2", features = ["full", "extra-traits", "visit"] }
 quote = "1"
 proc-macro2 = "1"
