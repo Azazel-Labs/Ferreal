@@ -87,6 +87,8 @@ public:
 	/** Overrides `UHelloBase::Describe() const`. */
 	virtual FString Describe() const override;
 
+	virtual uint64 RoundTripHandle(uint64 InHandle) const override;
+
 	UFUNCTION(BlueprintCallable, Category="Greeting")
 	int32 ChangeCount() const;
 

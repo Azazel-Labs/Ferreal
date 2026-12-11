@@ -23,7 +23,7 @@ extern "C" void ferreal_HelloRust_cpp_register(const Ferreal::HelloRust::Detail:
 
 namespace FerrealCppHelloRust
 {
-	// cpp! at src/lib.rs:270
+	// cpp! at src/lib.rs:277
 	static Ferreal::HelloRust::Detail::FStruct_FHitResult_In Cpp_384bc1c4e2bc2366(Ferreal::HelloRust::Detail::FStruct_FHitResult_Out FerrealIn_hit)
 	{
 		auto hit = Ferreal::HelloRust::Detail::FromRust_FHitResult(FerrealIn_hit);
@@ -37,7 +37,7 @@ namespace FerrealCppHelloRust
 		return Ferreal::HelloRust::Detail::ToRust_FHitResult(Body());
 	}
 
-	// cpp! at src/lib.rs:230
+	// cpp! at src/lib.rs:237
 	static Ferreal::FStr16 Cpp_7f1cf87a1220c7f7(void* FerrealIn_actor)
 	{
 		auto actor = Ferreal::FromObj<AActor>(FerrealIn_actor);
@@ -49,7 +49,7 @@ namespace FerrealCppHelloRust
 		return Ferreal::KeepString(Body());
 	}
 
-	// cpp! at src/lib.rs:281
+	// cpp! at src/lib.rs:288
 	static int32 Cpp_b7651360ffb39753(int32 FerrealIn_mode)
 	{
 		auto mode = static_cast<ECollisionEnabled::Type>(FerrealIn_mode);
@@ -61,7 +61,7 @@ namespace FerrealCppHelloRust
 		return Body();
 	}
 
-	// cpp! at src/lib.rs:235
+	// cpp! at src/lib.rs:242
 	static Ferreal::FStr16 Cpp_b8e755599dd73e55(Ferreal::FStr8 FerrealIn_name, int32 FerrealIn_most)
 	{
 		auto name = Ferreal::ToFString(FerrealIn_name);
@@ -75,7 +75,7 @@ namespace FerrealCppHelloRust
 		return Ferreal::KeepString(Body());
 	}
 
-	// cpp! at src/lib.rs:234
+	// cpp! at src/lib.rs:241
 	static int32 Cpp_d33d81f66251f260(int32 FerrealIn_times)
 	{
 		auto times = FerrealIn_times;
@@ -85,7 +85,7 @@ namespace FerrealCppHelloRust
 		return Body();
 	}
 
-	// cpp! at src/lib.rs:275
+	// cpp! at src/lib.rs:282
 	static Ferreal::FXform Cpp_f1be17cd618014f8(Ferreal::FXform FerrealIn_transform)
 	{
 		auto transform = Ferreal::FromXform(FerrealIn_transform);

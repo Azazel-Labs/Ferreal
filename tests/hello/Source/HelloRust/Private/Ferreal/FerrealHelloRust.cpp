@@ -41,6 +41,7 @@ namespace Ferreal::HelloRust::Detail
 		int32 (*Notify)(void* Object, Ferreal::FStr8 InMessage, Ferreal::TSlice<float> InValues);
 		Ferreal::FStr16 (*Label)(void* Object);
 		Ferreal::TSlice<uint8> (*Bytes)(void* Object);
+		uint64 (*EchoHandle)(void* Object, uint64 InHandle);
 	};
 
 	void RegisterEngine();
@@ -66,6 +67,7 @@ extern "C"
 	int32 ferreal_HelloRust_Greeter_m_ping(void* State);
 	void ferreal_HelloRust_Greeter_m_on_tick(void* State, float InDelta);
 	Ferreal::FStr8 ferreal_HelloRust_Greeter_m_describe(void* State);
+	uint64 ferreal_HelloRust_Greeter_m_round_trip_handle(void* State, uint64 InHandle);
 	void ferreal_HelloRust_Greeter_m_changed(void* State, uint32 Index);
 	int32 ferreal_HelloRust_Greeter_m_change_count(void* State);
 	int32 ferreal_HelloRust_Greeter_m_panics(void* State);
@@ -185,7 +187,12 @@ namespace Ferreal::HelloRust::Detail
 		return Ferreal::KeepArray(static_cast<UHelloBase*>(static_cast<UObject*>(Object))->Bytes());
 	}
 
-	static const FBaseTable_Notify BaseTable_Notify = {&Base_Notify_Notify, &Base_Notify_Label, &Base_Notify_Bytes};
+	static uint64 Base_Notify_EchoHandle(void* Object, uint64 InHandle)
+	{
+		return static_cast<UHelloBase*>(static_cast<UObject*>(Object))->EchoHandle(InHandle);
+	}
+
+	static const FBaseTable_Notify BaseTable_Notify = {&Base_Notify_Notify, &Base_Notify_Label, &Base_Notify_Bytes, &Base_Notify_EchoHandle};
 }
 
 void Ferreal::HelloRust::Register()
@@ -454,6 +461,16 @@ FString UGreeter::Describe() const
 		return Ferreal::ToFString(Ferreal::FStr8{});
 	}
 	return Ferreal::ToFString(ferreal_HelloRust_Greeter_m_describe(State));
+}
+
+uint64 UGreeter::RoundTripHandle(uint64 InHandle) const
+{
+	void* State = FerrealState();
+	if (!State)
+	{
+		return static_cast<uint64>(0);
+	}
+	return ferreal_HelloRust_Greeter_m_round_trip_handle(State, InHandle);
 }
 
 int32 UGreeter::ChangeCount() const
